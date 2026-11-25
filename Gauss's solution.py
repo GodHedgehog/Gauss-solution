@@ -82,7 +82,7 @@ def solve(matrix, b):
             if matrix[k - 1][k - 1] == 0:
                 for k2 in range(k, len(matrix)):
                     if matrix[k2][k - 1] != 0:
-                        print(f"Поменяем местами строки {k} и {k2 + 1}:")
+                        print(f"\nПоменяем местами строки {k} и {k2 + 1}:")
                         for r2 in range(len(matrix)):
                             matrix[k-1][r2], matrix[k2][r2] = matrix[k2][r2], matrix[k-1][r2]
                         b[k - 1], b[k2] = b[k2], b[k - 1]
@@ -110,15 +110,13 @@ def solve(matrix, b):
 
     print("Получили матрицу треугольного вида, теперь считаем неизвестные:")
     for r in range(len(matrix) - 1, -1, -1):
+        print("из уравнения:", end=" ")
         for i in range(r, len(matrix)):
             u, e, k, x, index = "*", "", matrix[r][i], "x", f"{i + 1}"
             if matrix[r][i] != 0:
                 if i == r:
                     sign = ""
                     if matrix[r][i] == 1 or matrix[r][i] == -1: k, u = "", ""
-                    # print(f"{matrix[r][i]}*x{i + 1}", end="" if i != len(matrix) - 1 else f" = {b[r]}\n")
-                    # print(f" - {abs(matrix[r][i])}*x{i + 1}", end="" if i != len(matrix) - 1 else f" = {b[r]}\n")
-                    # print(f" + {matrix[r][i]}*x{i + 1}", end="" if i != len(matrix) - 1 else f" = {b[r]}\n")
                 elif matrix[r][i] > 0:
                     sign = " + "
                     if matrix[r][i] == 1:
@@ -127,14 +125,18 @@ def solve(matrix, b):
                     sign, k = " - ", abs(k)
                     if matrix[r][i] == -1: k, u = "", ""
             else: sign, k, u, x, index = "", "", "", "", ""
-            if i == len(matrix) - 1: e = f" = {b[r]}\n"
+            if i == len(matrix) - 1:
+                e = f" = {b[r]}"
+            if u == "*" and matrix[r][i].zn != 1:
+                k = f"({k})"
             print(f"{sign}{k}{u}{x}{index}", end = e)
+        print(" получаем:", end=" ")
         for c in range(r + 1, len(matrix)):
             b[r] = b[r] - matrix[r][c] * ans[c]
-
         ans[r] = b[r] / matrix[r][r]
+        print(f"x{r + 1} = {ans[r]}")
 
-    print("Ответ:", end=" ")
+    print("\nОтвет:", end=" ")
     for i in range(len(matrix)):
         print(f"x{i + 1} = {ans[i]}", end=", " if i!= len(matrix) - 1 else "")
     return ans
