@@ -69,16 +69,7 @@ def print_matrix(matrix, b): # вывод расширенной матрицы
             print(" " * (ls[x] - len(str(matrix[i][x]))) + str(matrix[i][x]), end=" ")
         print("| " + " " * (l - len(str(b[i]))) + str(b[i]))
 
-def solve(matrix, b):
-    print("**Решение**")
-    matrix = [row.copy() for row in matrix]
-    b = b.copy()
-    ans = [0*i for i in range(len(matrix))]
-
-    print("Запишем расширенную матрицу: ")
-    print_matrix(matrix, b)
-
-    n = len(matrix)
+def forward(matrix, b, n):
     row = 0
     for col in range(n):
         p = None
@@ -99,47 +90,76 @@ def solve(matrix, b):
                 for j in range(col, n):
                     matrix[r][j] -= delta * matrix[row][j]
                 b[r] -= delta * b[row]
+                m = f", умноженную на {abs(delta)}," if abs(delta) != 1 else ""
                 if delta > 0:
-                    print(f"\nВычтем {row + 1} строку{f", умноженную на {delta}," if delta != 1 else ""} из {r + 1} строки:")
+                    print(f"\nВычтем {row + 1} строку{m} из {r + 1} строки:")
                 else:
-                    print(f"\nприбавим {row + 1} строку{f", умноженную на {abs(delta)}," if abs(delta) != 1 else ""} к {r + 1} строке:")
+                    print(f"\nПрибавим {row + 1} строку{m} к {r + 1} строке:")
                 print_matrix(matrix, b)
         row += 1
+    return row
 
+def equation(matrix, b, r):
+    s = ""
+    for i in range(r, len(matrix)):
+        u, k, x, index = "*", matrix[r][i], "x", f"{i + 1}"
+        if matrix[r][i] != 0:
+            if i == r:
+                sign = ""
+                if matrix[r][i] == 1:
+                    k, u = "", ""
+                elif matrix[r][i] == -1:
+                    k, u = "", "-"
+            elif matrix[r][i] > 0:
+                sign = " + "
+                if matrix[r][i] == 1:
+                    k, u = "", ""
+            else:
+                sign, k = " - ", abs(k)
+                if matrix[r][i] == -1: k, u = "", ""
+        else:
+            sign, k, u, x, index = "", "", "", "", ""
+        if u == "*" and matrix[r][i].zn != 1:
+            k = f"({k})"
+        s += f"{sign}{k}{u}{x}{index}"
+    return s + f" = {b[r]}"
+
+def chek(row, n, b):
     for i in range(row, n):
         if b[i] != 0:
-            return print(f"Ответ: система не имеет решений, т. к. rgA = {row}, что меньше rgÃ = {row + 1}")
+            print(f"Ответ: система не имеет решений, т. к. rgA = {row}, что меньше rgÃ = {row + 1}")
+            return False
     if row < n:
-        return print(f"Ответ: система имеет бесконечно много решений, т. к. rgA = rgÃ = {row}, что меньше количества неизвестных: {n}")
+        print(f"Ответ: система имеет бесконечно много решений, т. к. rgA = rgÃ = {row}, что меньше количества неизвестных: {n}")
+        return False
+    return True
 
-    print("Получили матрицу треугольного вида, теперь считаем неизвестные:")
+def back_move(matrix, b):
+    ans = [Frac(0) * i for i in range(len(matrix))]
+    b = b.copy()
     for r in range(len(matrix) - 1, -1, -1):
-        print("из уравнения:", end=" ")
-        for i in range(r, len(matrix)):
-            u, e, k, x, index = "*", "", matrix[r][i], "x", f"{i + 1}"
-            if matrix[r][i] != 0:
-                if i == r:
-                    sign = ""
-                    if matrix[r][i] == 1: k, u = "", ""
-                    elif matrix[r][i] == -1: k, u = "", "-"
-                elif matrix[r][i] > 0:
-                    sign = " + "
-                    if matrix[r][i] == 1:
-                        k, u = "", ""
-                else:
-                    sign, k = " - ", abs(k)
-                    if matrix[r][i] == -1: k, u = "", ""
-            else: sign, k, u, x, index = "", "", "", "", ""
-            if i == len(matrix) - 1:
-                e = f" = {b[r]}"
-            if u == "*" and matrix[r][i].zn != 1:
-                k = f"({k})"
-            print(f"{sign}{k}{u}{x}{index}", end = e)
-        print(" получаем:", end=" ")
+        print(f"из уравнения: {equation(matrix, b, r)} получаем:", end=" ")
         for c in range(r + 1, len(matrix)):
             b[r] = b[r] - matrix[r][c] * ans[c]
         ans[r] = b[r] / matrix[r][r]
         print(f"x{r + 1} = {ans[r]}")
+    return ans
+
+def solve(matrix, b):
+    print("**Решение**")
+    matrix = [row.copy() for row in matrix]
+    b = b.copy()
+    n = len(matrix)
+
+    print("Запишем расширенную матрицу: ")
+    print_matrix(matrix, b)
+
+    row = forward(matrix, b, n)
+    if not chek(row, n, b):
+        return
+
+    print("\nПолучили матрицу треугольного вида, теперь считаем неизвестные:")
+    ans = back_move(matrix, b)
 
     print("\nОтвет:", end=" ")
     for i in range(len(matrix)):
