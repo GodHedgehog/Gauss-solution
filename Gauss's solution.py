@@ -7,7 +7,7 @@ def nod(a, b):
 
 class Frac:
     def __init__(self, ch, zn=1):
-        if zn == 0: raise "КАЗАХСТАН УГРОЖАЕТ НАМ БОМБАРДИРОВКОЙ"
+        if zn == 0: raise ZeroDivisionError("КАЗАХСТАН УГРОЖАЕТ НАМ БОМБАРДИРОВКОЙ")
         if zn < 0: ch, zn = -ch, -zn
         g = nod(abs(ch), zn)
         self.ch = ch // g  # делим на нод
@@ -61,7 +61,7 @@ def parse_frac(s):
         return Frac(int(whole + part), 10 ** len(part))
     return Frac(int(s))
 
-def print_matrix(matrix, b):
+def print_matrix(matrix, b): # вывод расширенной матрицы
     ls = [max(len(str(matrix[l][c])) for l in range(len(matrix))) for c in range(len(matrix))]
     l  = max(len(str(b[l])) for l in range(len(matrix)))
     for i in range(len(matrix)):
@@ -77,36 +77,37 @@ def solve(matrix, b):
 
     print("Запишем расширенную матрицу: ")
     print_matrix(matrix, b)
-    for k in range(1, len(matrix)):
-        for r in range(k, len(matrix)):
-            if matrix[k - 1][k - 1] == 0:
-                for k2 in range(k, len(matrix)):
-                    if matrix[k2][k - 1] != 0:
-                        print(f"\nПоменяем местами строки {k} и {k2 + 1}:")
-                        for r2 in range(len(matrix)):
-                            matrix[k-1][r2], matrix[k2][r2] = matrix[k2][r2], matrix[k-1][r2]
-                        b[k - 1], b[k2] = b[k2], b[k - 1]
-                        print_matrix(matrix, b)
-                        break
-            if matrix[k - 1][k - 1] == 0:
-                return print(f"Ответ: Cистема не имеет решений")
-            delta = matrix[r][k - 1] / matrix[k - 1][k - 1]
 
-            for j in range(k - 1, len(matrix)):
-                matrix[r][j] -= delta * matrix[k - 1][j]
-            b[r] -= delta * b[k - 1]
+    n = len(matrix)
+    row = 0
+    for col in range(n):
+        p = None
+        for i in range(row, n):
+            if matrix[i][col] != 0:
+                p = i
+                break
+        if p is None:
+            continue
+        if p != row:
+            print(f"\nПоменяем местами строки {row + 1} и {p + 1}:")
+            matrix[row], matrix[p] = matrix[p], matrix[row]
+            b[row], b[p] = b[p], b[row]
+            print_matrix(matrix, b)
+        for r in range(row + 1, n):
+            delta = matrix[r][col] / matrix[row][col]
             if delta != 0:
-                if delta != 1:
-                    print(f"Вычтем из {r + 1} строки {k} строку, умноженную на {delta}:")
-                else:
-                    print(f"Вычтем из {r + 1} строки {k} строку:")
+                for j in range(col, n):
+                    matrix[r][j] -= delta * matrix[row][j]
+                b[r] -= delta * b[row]
+                print(f"\nВычтем из {r + 1} строки {row + 1} строку, умноженную на {delta}:")
                 print_matrix(matrix, b)
+        row += 1
 
-    for i in range(len(matrix) - 1, -1, -1): # проверка на количество решений СЛАУ
-        if matrix[i][i] == 0:
-            if b[i] == 0:
-                return print("Ответ: Система имеет бесконечное количество решений 1")
-            else: return print("Ответ: Cистема не имеет решений 1")
+    for i in range(row, n):
+        if b[i] != 0:
+            return print(f"Ответ: система не имеет решений, т. к. rgA = {row}, что меньше rgÃ = {row + 1}")
+    if row < n:
+        return print(f"Ответ: система имеет бесконечно много решений, т. к. rgA = rgÃ = {row}, что меньше количества неизвестных: {n}")
 
     print("Получили матрицу треугольного вида, теперь считаем неизвестные:")
     for r in range(len(matrix) - 1, -1, -1):
@@ -116,7 +117,8 @@ def solve(matrix, b):
             if matrix[r][i] != 0:
                 if i == r:
                     sign = ""
-                    if matrix[r][i] == 1 or matrix[r][i] == -1: k, u = "", ""
+                    if matrix[r][i] == 1: k, u = "", ""
+                    elif matrix[r][i] == -1: k, u = "", "-"
                 elif matrix[r][i] > 0:
                     sign = " + "
                     if matrix[r][i] == 1:
@@ -157,7 +159,7 @@ def read_numbers(s, n):
     while True:
         try:
             numbers = [parse_frac(x) for x in input(s).split()]
-        except ValueError:
+        except (ValueError, ZeroDivisionError):
             print("Вводите числа")
             continue
         if len(numbers) != n:
