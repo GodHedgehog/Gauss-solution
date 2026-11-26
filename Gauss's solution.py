@@ -99,7 +99,10 @@ def solve(matrix, b):
                 for j in range(col, n):
                     matrix[r][j] -= delta * matrix[row][j]
                 b[r] -= delta * b[row]
-                print(f"\nВычтем из {r + 1} строки {row + 1} строку, умноженную на {delta}:")
+                if delta > 0:
+                    print(f"\nВычтем {row + 1} строку{f", умноженную на {delta}," if delta != 1 else ""} из {r + 1} строки:")
+                else:
+                    print(f"\nприбавим {row + 1} строку{f", умноженную на {abs(delta)}," if abs(delta) != 1 else ""} к {r + 1} строке:")
                 print_matrix(matrix, b)
         row += 1
 
