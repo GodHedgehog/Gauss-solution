@@ -1,3 +1,5 @@
+import Kronecker_Capelli
+
 # для поиска НОДа
 def nod(a, b):
     while b:
@@ -10,14 +12,13 @@ class Frac:
         if zn == 0: raise ZeroDivisionError("КАЗАХСТАН УГРОЖАЕТ НАМ БОМБАРДИРОВКОЙ")
         if zn < 0: ch, zn = -ch, -zn
         g = nod(abs(ch), zn)
-        self.ch = ch // g  # делим на нод
+        self.ch = ch // g
         self.zn = zn // g
 
     @staticmethod
-    def _wrap(x): # проверяем является ли x уже объектом класса Frac
+    def _wrap(x):
         return x if isinstance(x, Frac) else Frac(x)
 
-    # меняем операции в магических методах на свои для дробей
     def __add__(self, o):
         o = Frac._wrap(o)
         return Frac(self.ch * o.zn + o.ch * self.zn, self.zn * o.zn)
@@ -61,7 +62,7 @@ def parse_frac(s):
         return Frac(int(whole + part), 10 ** len(part))
     return Frac(int(s))
 
-def print_matrix(matrix, b): # вывод расширенной матрицы
+def print_matrix(matrix, b):
     ls = [max(len(str(matrix[l][c])) for l in range(len(matrix))) for c in range(len(matrix))]
     l  = max(len(str(b[l])) for l in range(len(matrix)))
     for i in range(len(matrix)):
@@ -99,12 +100,13 @@ def forward(matrix, b, n):
         row += 1
     return row
 
-def equation(matrix, b, r):
+def equation(matrix, b, r, c0=None):
+    c0 = r if c0 is None else c0
     s = ""
-    for i in range(r, len(matrix)):
+    for i in range(c0, len(matrix)):
         u, k, x, index = "*", matrix[r][i], "x", f"{i + 1}"
         if matrix[r][i] != 0:
-            if i == r:
+            if i == c0:
                 sign = ""
                 if matrix[r][i] == 1:
                     k, u = "", ""
@@ -128,15 +130,16 @@ def chek(row, n, b):
     for i in range(row, n):
         if b[i] != 0:
             print(f"Ответ: система не имеет решений, т. к. rgA = {row}, что меньше rgÃ = {row + 1}")
-            return False
+            return 0
     if row < n:
-        print(f"Ответ: система имеет бесконечно много решений, т. к. rgA = rgÃ = {row}, что меньше количества неизвестных: {n}")
-        return False
-    return True
+        print(f"Ответ: rgA = rgÃ = {row}, что меньше количества неизвестных: {n}, СЛАУ совместна, имеет бесконечно много решений")
+        return 2
+    return 1
 
 def back_move(matrix, b):
     ans = [Frac(0) * i for i in range(len(matrix))]
     b = b.copy()
+
     for r in range(len(matrix) - 1, -1, -1):
         print(f"из уравнения: {equation(matrix, b, r)} получаем:", end=" ")
         for c in range(r + 1, len(matrix)):
@@ -155,8 +158,9 @@ def solve(matrix, b):
     print_matrix(matrix, b)
 
     row = forward(matrix, b, n)
-    if not chek(row, n, b):
-        return
+    res = chek(row, n, b)
+    if not res: return
+    elif res == 2: return Kronecker_Capelli.kpt(matrix, b, row, Frac, equation)
 
     print("\nПолучили матрицу треугольного вида, теперь считаем неизвестные:")
     ans = back_move(matrix, b)
@@ -200,27 +204,12 @@ if __name__ == '__main__':
     main()
 
 """
-3
-0 1 1
-0 0 2
-1 -1 2
-3 1 2
-"""
-
-"""
-3
-0 0 2
-0 1 1
-1 1 2
-3 2 1
-"""
-
-"""
-3
-0 1 1
-1 1 2
-0 0 2
-2 1 3
+4
+1 1 2 -1
+3 1 -1 2
+5 1 -4 5
+7 1 -7 8
+4 0 -4 -8
 """
 
 """
